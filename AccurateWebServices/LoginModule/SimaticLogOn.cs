@@ -23,7 +23,10 @@ namespace PSoft_API.Services
             );
         }
 
-        public bool AuthenticateUser(out string domain,out string username,out string fullName)
+        public bool AuthenticateUser(
+            out string domain,
+            out string username,
+            out string fullName)
         {
             domain = "";
             username = "";
@@ -39,7 +42,14 @@ namespace PSoft_API.Services
                 object groupNames;
                 object state;
 
-                logon.AuthenticateUser(registerHandle,0,0,0,0,0,50000,
+                logon.AuthenticateUser(
+                    registerHandle,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    50000,
                     out domain,
                     out username,
                     out fullName,

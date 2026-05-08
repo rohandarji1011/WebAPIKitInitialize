@@ -1,9 +1,11 @@
 ﻿//using System.Net.Http;
 //using System.Web.Http;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using PSoft_API.Audit;
 using PSoft_API.LoginModule;
 using PSoft_API.Response;
+using PSoft_API.TimeSynchronisation;
 using System;
 using System.Configuration;
 using System.Data;
@@ -25,12 +27,6 @@ namespace PSoft_API
     {
 
         #region Initialize Settings
-        protected void Application_Start(object sender, EventArgs e)
-        {
-          GetUserDetail getUserDetail = new GetUserDetail();
-            getUserDetail.LoadSettings();
-          
-        }
 
         #endregion  
 
@@ -204,6 +200,15 @@ namespace PSoft_API
             Context.Response.End();
         }
 
+        #endregion
+
+        #region Time Synchronisation
+        [WebMethod]
+        public string TimeSync(string UG,string UN)
+        {
+            TimeSync obj = new TimeSync();
+            return obj.SyncTime(UG, UN);
+        }
         #endregion
 
     }

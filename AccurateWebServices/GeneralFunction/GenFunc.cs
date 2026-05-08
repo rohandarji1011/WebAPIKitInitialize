@@ -2,10 +2,10 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 
-namespace PSoft_API.GeneralFunction
+namespace PSoft_API
 {
     public static class GenFunc
-    {
+    {      
         private static string conStr = ConfigurationManager.ConnectionStrings["Sql_Con"].ConnectionString;
 
         public static DataTable GenTableLoadFunction(string query, params SqlParameter[] parameters)

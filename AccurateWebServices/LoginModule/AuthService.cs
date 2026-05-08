@@ -1,6 +1,7 @@
-using PSoft_API.Configuration;
 using PSoft_API.Response;
 using PSoft_API.Services;
+using PSoft_API.LoginModule;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -11,16 +12,19 @@ namespace PSoft_API.LoginModule
     {
         private readonly  GetUserDetail repo =  new GetUserDetail();
         private const int MaxAttempts = 3;
+        UserDetails UserDetails = new UserDetails();    
 
 
         public ApiResponse Login(string username, string password)
         {
+
             // STEP 1 : Load Runtime Settings Locally
             bool passwordExpiryEnabled           = UMSettingRead.PasswordExpiryDay_En;
             int  passwordExpiryDays              = UMSettingRead.PasswordExpiryDays;
             bool notifyPasswordExpiryEnabled     = UMSettingRead.NotifyPasswordExpiryDay_En;
             int  notifyPasswordExpiryDays        = UMSettingRead.SetNotifyPasswordExpiryDays;
             int  maxAttempts                     = UMSettingRead.SetIncorrectAttemptNo;
+            DateTime LastPasswordChangeDate      = UserDetails.LastPasswordChangeDate;
 
             // STEP 2 : Get User
             var user = repo.GetUser(username);
@@ -56,17 +60,19 @@ namespace PSoft_API.LoginModule
             string passMandatory = user.PasswordChangeRequire;
             bool passRecommend = false;
             double totalDays = 0;
+            //totalDays = (DateTime.Now - user.LastPasswordChangeDate).TotalDays;
+           
 
-            if (user.LastPasswordChangeDate != System.DateTime.MinValue)
+            if (user.LastPasswordChangeDate != DateTime.MinValue)
             {
-                totalDays =(System.DateTime.Now - user.LastPasswordChangeDate).TotalDays;
+                totalDays = (DateTime.Now - user.LastPasswordChangeDate).TotalDays;
             }
 
             // Mandatory Expiry
-            if (passwordExpiryEnabled && totalDays > passwordExpiryDays)
-            {   
+            if ((passwordExpiryEnabled && totalDays > passwordExpiryDays) ||user.LastPasswordChangeDate == DateTime.MinValue)
+                {
                 passMandatory = "1";
-            }
+                }
 
             // Warning Notification
             if (notifyPasswordExpiryEnabled && totalDays > (passwordExpiryDays - notifyPasswordExpiryDays))
@@ -81,7 +87,7 @@ namespace PSoft_API.LoginModule
                 {
                     Module = "LoginModule",
                     Status = true,
-                    MessageDescription = "PASSWORD CHANGE REQUIRED",
+                    MessageDescription = "LOGIN SUCCESS...!!! PASSWORD CHANGE REQUIRED",
                     Data = new 
                     {
                         UserName = user.UserName,
@@ -129,64 +135,6 @@ namespace PSoft_API.LoginModule
             };
         }
 
-        //public ApiResponse Login_NotInUse(string username, string password)
-        //{
-        //    // Step 1: Get user from DB
-            
-        //    var user = repo.GetUser(username);
-
-        //    if (user == null)
-        //        return Fail("INVALID USER");
-
-        //    // Step 2: Check if blocked
-        //    if (user.Status == "BLOCK")
-        //        return Fail("USER BLOCKED. CONTACT ADMIN.");
-
-        //    // Step 3: Password check (TEMP: plain text)
-        //    if (password != user.Password)  
-        //    {
-        //        int attempts = user.IncorrectAttempts + 1;
-        //        bool block = attempts >= MaxAttempts;
-
-        //        repo.UpdateIncorrectAttempts(username, attempts, block);
-
-        //        return block
-        //            ? Fail("USER BLOCKED DUE TO WRONG ATTEMPTS")
-        //            : Fail($"INVALID PASSWORD. REMAINING: {MaxAttempts - attempts}");
-        //    }
-
-        //    // Step 4: Success login
-        //    //repo.UpdateLoginSuccess(username);
-
-        //    if (UserDetails.PasswordChangeRequire)
-        //    {
-        //        return new ApiResponse
-        //        {
-        //            Module = "LoginModule",
-        //            Status = true,
-        //            MessageDescription = "PASSWORD CHANGE REQUIRED",
-        //            Data = new
-        //            {
-        //                UserName = user.UserName,
-        //                UserGroup = user.UserGroup
-        //            }
-        //        };
-
-        //    }
-        //    // Step 5: Prepare response (LoginAuth belongs here, not repo)
-        //    repo.UpdateLoginSuccess(username);
-        //    return new ApiResponse
-        //    {
-        //        Module = "LoginModule",
-        //        Status = true,
-        //        MessageDescription = "LOGIN SUCCESS",
-        //        Data = new
-        //        {
-        //            UserName = user.UserName,
-        //            UserGroup = user.UserGroup
-        //        }
-        //    };
-        //}
         public ApiResponse SimaticLogin()
         {
             SimaticLogonService simatic = new SimaticLogonService();

@@ -1,36 +1,33 @@
-using PSoft_API.Configuration;
-using PSoft_API.GeneralFunction;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Runtime.InteropServices;
 
 namespace PSoft_API.LoginModule
 {
     public class GetUserDetail
     {
-       public UserDetails GetUser(string username)
+        public UserDetails GetUser(string username)
         {
             string query = "SELECT * FROM View_UserManagement_Users WHERE USERNAME=@username";
             var dt = GenFunc.GenTableLoadFunction(query, new SqlParameter("@username", username));
 
-            if (dt.Rows.Count == 0) 
-            return null;
+            if (dt.Rows.Count == 0)
+                return null;
             var row = dt.Rows[0];
 
             return new UserDetails
             {
-            UserName = row["USERNAME"]?.ToString(),
-            UserGroup = row["USERGROUP"]?.ToString(),
-            Password = row["PASSWORD"]?.ToString(),
-            IncorrectAttempts = row["INCORRECT ATTEMPTS"] == DBNull.Value ? 0 : Convert.ToInt32(row["INCORRECT ATTEMPTS"]),
-            Status = row["STATUS"]?.ToString(),
-            PasswordChangeRequire = row["PASS CHANGE MANDATORY"]?.ToString(),
-            LastPasswordChangeDate = row["LAST PASSWORD CHANGE DATE"] == DBNull.Value? DateTime.MinValue: Convert.ToDateTime(row["LAST PASSWORD CHANGE DATE"]),
-
+                UserName = row["USERNAME"]?.ToString(),
+                UserGroup = row["USERGROUP"]?.ToString(),
+                Password = row["PASSWORD"]?.ToString(),
+                IncorrectAttempts = row["INCORRECT ATTEMPTS"] == DBNull.Value ? 0 : Convert.ToInt32(row["INCORRECT ATTEMPTS"]),
+                Status = row["STATUS"]?.ToString(),
+                PasswordChangeRequire = row["PASS CHANGE MANDATORY"]?.ToString(),
+                LastPasswordChangeDate = row["LAST PASSWORD CHANGE DATE"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["LAST PASSWORD CHANGE DATE"])
             };
         }
+        
 
         public void UpdateLoginSuccess(string username)
         {
@@ -70,17 +67,7 @@ namespace PSoft_API.LoginModule
             UMSettingRead.SetIncorrectAttemptNo_En =row["BLOCK USER AFTER INCORRECT ATTEMPT EN"] != DBNull.Value&& Convert.ToBoolean(row["BLOCK USER AFTER INCORRECT ATTEMPT EN"]);
             UMSettingRead.MinLength_Password =row["PASSWORD SETTING LENGTH"] == DBNull.Value? 0: Convert.ToInt32(row["PASSWORD SETTING LENGTH"]);
         }
-
-        //public void LoadSettings()
-        //{
-        //    string query = "SELECT * FROM [View_UserManagement_Users]";
-        //    DataTable dt = GenFunc.GenTableLoadFunction(query);
-        //    if (dt.Rows.Count == 0)
-        //        return;
-        //    DataRow row = dt.Rows[0];
-
-        //    LoginAuthroize.PasswordChangeRequired = Convert.ToBoolean(row["PASS CHANGE MANDATORY"]);
-        //}
+  
 
     }
 }
